@@ -94,7 +94,7 @@ export class HistoryStore {
       down: 0,
     }))
     const rows = this.#db.all(
-      `SELECT (at - ?) / ? AS cell, outcome, COUNT(*) AS total FROM checks
+      `SELECT CAST((at - ?) / ? AS INTEGER) AS cell, outcome, COUNT(*) AS total FROM checks
        WHERE monitor_id = ? AND at >= ? GROUP BY cell, outcome`,
       from,
       shape.width,

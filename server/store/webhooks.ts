@@ -98,8 +98,11 @@ export class WebhookStore {
       .map((row) => ({ ...toDelivery(row), body: String(row['body']) }))
   }
 
-  nextDueAt(): number | null {
-    const row = this.#db.get("SELECT MIN(next_attempt_at) AS due FROM deliveries WHERE state = 'pending'")
+  nextDueAfter(now: number): number | null {
+    const row = this.#db.get(
+      "SELECT MIN(next_attempt_at) AS due FROM deliveries WHERE state = 'pending' AND next_attempt_at > ?",
+      now,
+    )
     return (row?.['due'] as number | null | undefined) ?? null
   }
 
