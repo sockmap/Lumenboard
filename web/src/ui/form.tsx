@@ -3,7 +3,7 @@ import { WarningCircleIcon } from '@phosphor-icons/react'
 import { cx } from './cx.ts'
 
 const control =
-  'w-full rounded-control border border-edge/60 bg-panel px-3 text-ink transition-colors placeholder:text-faint hover:border-edge aria-invalid:border-bad'
+  'w-full rounded-t-control border-b-2 border-edge bg-ink/6 px-3 text-ink transition-colors placeholder:text-faint hover:bg-ink/10 aria-invalid:border-bad'
 
 interface FieldProps {
   label: string
@@ -155,11 +155,11 @@ interface SegmentedProps<T extends string> {
 export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-control bg-ink/7 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex gap-4">
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative cursor-pointer rounded-[7px] px-3 py-1.5 text-sm font-medium text-soft transition-colors hover:text-ink has-checked:bg-panel has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
+          className="relative cursor-pointer border-b-2 border-transparent py-1.5 text-sm font-semibold text-soft transition-colors hover:text-ink has-checked:border-lamp has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-brand"
         >
           <input
             type="radio"

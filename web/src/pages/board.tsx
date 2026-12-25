@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LightbulbFilamentIcon, PlusIcon } from '@phosphor-icons/react'
+import { PlusIcon } from '@phosphor-icons/react'
 import type { MonitorStatus, MonitorSummary, Range } from '../../../shared/types.ts'
 import { LampLegend, LampStrip, lampsFromStrip } from '../charts/strip.tsx'
 import { formatAgo, formatDuration, formatLatency, formatUptime, plural } from '../lib/format.ts'
@@ -7,11 +7,13 @@ import { useNow, useStored, useTitle } from '../lib/hooks.ts'
 import { useQuery } from '../lib/query.ts'
 import { rangeOptions, rangeStarts, ranges, youngMs } from '../lib/ranges.ts'
 import { Link } from '../lib/router.tsx'
+import type { Resident } from '../lib/town.ts'
 import { Button } from '../ui/button.tsx'
 import { cx } from '../ui/cx.ts'
 import { Segmented } from '../ui/form.tsx'
 import { Lamp, statusLabel } from '../ui/status.tsx'
-import { LoadFailure, LoadingRows, Notice, Panel } from '../ui/surface.tsx'
+import { Below, Sky, Town } from '../ui/sky.tsx'
+import { LoadFailure, LoadingRows, Panel } from '../ui/surface.tsx'
 import { MonitorForm } from './monitor-form.tsx'
 
 const urgency: Record<MonitorStatus, number> = { down: 0, degraded: 1, pending: 2, up: 3, paused: 4 }
@@ -30,12 +32,21 @@ function headline(monitors: MonitorSummary[]): string {
   return active.length === 1 ? 'The light is on.' : `All ${active.length} lights are on.`
 }
 
+function toResidents(monitors: MonitorSummary[]): Resident[] {
+  return monitors.map(({ id, status, config }) => ({ id, status, name: config.name }))
+}
+
+function townLabel(monitors: MonitorSummary[]): string {
+  const lit = monitors.filter((monitor) => monitor.status === 'up').length
+  return `A street at night whose houses stand for monitors. ${lit} of ${monitors.length} monitors are up.`
+}
+
 function Subline({ monitors }: { monitors: MonitorSummary[] }) {
   const now = useNow()
   const latest = Math.max(0, ...monitors.map((monitor) => monitor.lastCheckAt ?? 0))
   const suspects = monitors.filter((monitor) => monitor.suspect).length
   return (
-    <p className="mt-2 text-lg text-soft">
+    <p className="text-lg text-soft">
       {latest === 0 ? 'No checks have finished yet.' : `Last check ${formatAgo(latest, now)}.`}
       {suspects > 0 && ` Confirming ${plural(suspects, 'possible failure')}.`}
     </p>
@@ -54,7 +65,7 @@ function MonitorRow({ monitor }: { monitor: MonitorSummary }) {
   return (
     <li
       className={cx(
-        'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-sunken',
+        'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 px-2 py-5 transition-colors hover:bg-panel',
         columns,
       )}
     >
@@ -86,8 +97,8 @@ function BoardTable({ monitors, range }: { monitors: MonitorSummary[]; range: Ra
     (left, right) => urgency[left.status] - urgency[right.status] || left.config.name.localeCompare(right.config.name),
   )
   return (
-    <Panel>
-      <div className={cx('grid gap-6 border-b border-line px-5 py-2.5 text-sm text-faint max-lg:hidden', columns)}>
+    <section aria-label="Monitors">
+      <div className={cx('grid gap-6 border-b-2 border-edge px-2 pb-2.5 text-sm text-faint max-lg:hidden', columns)}>
         <span>Monitor</span>
         <span className="flex justify-between">
           <span>{rangeStarts[range]}</span>
@@ -101,10 +112,10 @@ function BoardTable({ monitors, range }: { monitors: MonitorSummary[]; range: Ra
           <MonitorRow key={monitor.id} monitor={monitor} />
         ))}
       </ul>
-      <div className="border-t border-line px-5 py-3">
+      <div className="border-t border-line px-2 py-4">
         <LampLegend />
       </div>
-    </Panel>
+    </section>
   )
 }
 
@@ -124,54 +135,54 @@ export function BoardPage() {
   useTitle(troubled > 0 ? `(${troubled}) Lumenboard` : 'Lumenboard')
 
   if (!monitors) {
-    return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows rows={5} />}</Panel>
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows rows={5} />}</Panel>
+      </Below>
+    )
   }
 
   const form = adding && <MonitorForm onClose={() => setAdding(false)} />
   if (monitors.length === 0) {
     return (
-      <Panel>
-        <Notice
-          icon={LightbulbFilamentIcon}
-          title="The board is dark"
-          action={
-            <Button look="primary" onClick={() => setAdding(true)}>
-              <PlusIcon weight="duotone" className="size-5" />
-              Add your first monitor
-            </Button>
-          }
-        >
-          Add a website, a port or a certificate and Lumenboard starts checking it straight away.
-        </Notice>
+      <>
+        <Sky title="The board is dark" scene={<Town residents={[]} label="An empty street at night" />}>
+          <p className="max-w-lg text-lg text-soft">
+            Add a website, a port or a certificate. Each one becomes a house here, with its lights on while it is healthy.
+          </p>
+          <Button look="primary" className="mt-3" onClick={() => setAdding(true)}>
+            <PlusIcon weight="duotone" className="size-5" />
+            Add your first monitor
+          </Button>
+        </Sky>
         {form}
-      </Panel>
+      </>
     )
   }
 
   return (
-    <div className="grid animate-rise gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold tracking-tight wrap-break-word sm:text-5xl">{headline(monitors)}</h1>
-          <Subline monitors={monitors} />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+    <>
+      <Sky title={headline(monitors)} scene={<Town residents={toResidents(monitors)} label={townLabel(monitors)} />}>
+        <Subline monitors={monitors} />
+      </Sky>
+      <Below>
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <Segmented label="Time range" options={rangeOptions} value={range} onChange={setRange} />
           <Button look="primary" onClick={() => setAdding(true)}>
             <PlusIcon weight="duotone" className="size-5" />
             Add monitor
           </Button>
         </div>
-      </div>
-      {error && (
-        <p className="rounded-control bg-warn-wash px-4 py-2.5 text-sm text-warn-ink">
-          {error.message} Showing the last known state.
-        </p>
-      )}
-      <div className={cx('transition-opacity', !data && 'opacity-60')}>
-        <BoardTable monitors={monitors} range={range} />
-      </div>
+        {error && (
+          <p className="rounded-control bg-warn-wash px-4 py-2.5 text-sm text-warn-ink">
+            {error.message} Showing the last known state.
+          </p>
+        )}
+        <div className={cx('transition-opacity', !data && 'opacity-60')}>
+          <BoardTable monitors={monitors} range={range} />
+        </div>
+      </Below>
       {form}
-    </div>
+    </>
   )
 }

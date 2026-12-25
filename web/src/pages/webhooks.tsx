@@ -23,6 +23,7 @@ import { Button } from '../ui/button.tsx'
 import { cx } from '../ui/cx.ts'
 import { ConfirmDialog, Dialog } from '../ui/dialog.tsx'
 import { FormMessage, TextField, Toggle } from '../ui/form.tsx'
+import { Below, Sky } from '../ui/sky.tsx'
 import { LoadFailure, LoadingRows, Notice, Panel } from '../ui/surface.tsx'
 import { showFailure, showToast } from '../ui/toast.tsx'
 
@@ -178,11 +179,11 @@ function WebhookCard({ webhook }: { webhook: Webhook }) {
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-start justify-between gap-4 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 px-6 pt-6 pb-4">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-xl">
             {webhook.name}
-            {!webhook.enabled && <span className="ml-2 text-sm font-medium text-faint">Switched off</span>}
+            {!webhook.enabled && <span className="ml-2 font-sans text-sm font-medium text-faint">Switched off</span>}
           </h2>
           <p className="font-mono text-sm break-all text-soft">{webhook.url}</p>
         </div>
@@ -237,7 +238,13 @@ export function WebhooksPage() {
   const { data, error, retry } = useQuery<Webhook[]>('/api/webhooks')
   const [adding, setAdding] = useState(false)
   useTitle('Webhooks on Lumenboard')
-  if (!data) return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+  if (!data) {
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+      </Below>
+    )
+  }
   const addButton = (
     <Button look="primary" onClick={() => setAdding(true)}>
       <PlusIcon weight="duotone" className="size-5" />
@@ -245,27 +252,26 @@ export function WebhooksPage() {
     </Button>
   )
   return (
-    <div className="grid animate-rise gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight">Webhooks</h1>
-          <p className="mt-2 max-w-xl text-lg text-soft">
-            Lumenboard posts JSON when an incident opens, becomes an outage or resolves, and signs every message.
-          </p>
-        </div>
-        {data.length > 0 && addButton}
-      </div>
-      {data.length === 0 && (
-        <Panel>
-          <Notice icon={WebhooksLogoIcon} title="Nobody is being told" action={addButton}>
-            Point a webhook at your chat, pager or script so an outage reaches you when this tab is closed.
-          </Notice>
-        </Panel>
-      )}
-      {data.map((webhook) => (
-        <WebhookCard key={webhook.id} webhook={webhook} />
-      ))}
+    <>
+      <Sky title="Webhooks">
+        <p className="max-w-xl text-lg text-soft">
+          Lumenboard posts JSON when an incident opens, becomes an outage or resolves, and signs every message.
+        </p>
+        {data.length > 0 && <div className="mt-2">{addButton}</div>}
+      </Sky>
+      <Below>
+        {data.length === 0 && (
+          <Panel>
+            <Notice icon={WebhooksLogoIcon} title="Nobody is being told" action={addButton}>
+              Point a webhook at your chat, pager or script so an outage reaches you when this tab is closed.
+            </Notice>
+          </Panel>
+        )}
+        {data.map((webhook) => (
+          <WebhookCard key={webhook.id} webhook={webhook} />
+        ))}
+      </Below>
       {adding && <WebhookForm onClose={() => setAdding(false)} />}
-    </div>
+    </>
   )
 }

@@ -1,25 +1,25 @@
-import { cx } from './cx.ts'
+const panes = [
+  { path: 'M15 27.5A17 17 0 0 1 30 13.1V27.5z', isLetter: true },
+  { path: 'M15 31.5h15v11H15z', isLetter: true },
+  { path: 'M15 46.5h15v11H15z', isLetter: true },
+  { path: 'M34 46.5h15v11H34z', isLetter: true },
+  { path: 'M34 31.5h15v11H34z', isLetter: false },
+  { path: 'M34 13.1A17 17 0 0 1 49 27.5H34z', isLetter: false },
+]
 
-const letterOrder = [0, 3, 6, 7, 8]
+export const letterPanes = 4
 
-export function LampMark({ lit = letterOrder.length, className }: { lit?: number; className?: string }) {
+export function WindowMark({ lit = letterPanes, className }: { lit?: number; className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <rect width="64" height="64" rx="16" fill="#0b3a42" />
-      {Array.from({ length: 9 }, (_, index) => {
-        const position = letterOrder.indexOf(index)
-        const on = position >= 0 && position < lit
-        return (
-          <circle
-            key={index}
-            cx={17 + (index % 3) * 15}
-            cy={17 + Math.floor(index / 3) * 15}
-            r={on ? 6.5 : 4}
-            className={cx('transition-all duration-500', on ? 'fill-[#8ff0df]' : 'fill-[#27616a]')}
-          />
-        )
-      })}
+      <path d="M8 62V30a24 24 0 0 1 48 0v32z" fill="#231a45" stroke="#5b4a94" strokeWidth="3" />
+      {panes.map(({ path, isLetter }, index) => (
+        <path
+          key={path}
+          d={path}
+          className={`transition-[fill] duration-500 ${isLetter && index < lit ? 'fill-[#ffc452]' : 'fill-[#43357a]'}`}
+        />
+      ))}
     </svg>
   )
 }
-

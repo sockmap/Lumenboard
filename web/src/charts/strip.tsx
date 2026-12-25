@@ -92,15 +92,15 @@ export function LampStrip({ lamps, label, focusable = false, className }: LampSt
       onPointerLeave={() => setActive(null)}
       onKeyDown={focusable ? step : undefined}
       onBlur={() => setActive(null)}
-      className={cx('relative flex h-8 items-center rounded-sm', className)}
+      className={cx('relative flex h-8 items-end border-b border-line', className)}
     >
       {lamps.map((cell, index) => (
-        <span key={index} className="flex h-full min-w-0 flex-1 items-center justify-center px-px">
+        <span key={index} className="flex h-full min-w-0 flex-1 items-end justify-center px-px">
           <span
             className={cx(
-              'w-full max-w-2 rounded-full transition-[height,background-color,filter] duration-300',
+              'w-full max-w-2.5 rounded-t-full transition-[height,background-color,filter] duration-300',
               lampLook(cell),
-              active?.index === index && 'brightness-125 saturate-150',
+              active?.index === index && 'brightness-125',
             )}
           />
         </span>
@@ -116,8 +116,8 @@ export function LampStrip({ lamps, label, focusable = false, className }: LampSt
 
 export function LampLegend() {
   const items = [
-    { label: 'Healthy', look: 'h-2 bg-ok' },
-    { label: 'Degraded', look: 'h-3 bg-warn' },
+    { label: 'Lit, healthy', look: 'h-2 bg-ok' },
+    { label: 'Dimmed, degraded', look: 'h-3 bg-warn' },
     { label: 'Failed checks', look: 'h-4 bg-bad' },
     { label: 'No checks', look: 'h-1 bg-socket' },
   ]
@@ -125,8 +125,8 @@ export function LampLegend() {
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-faint">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="flex h-4 items-center">
-            <span className={cx('w-1.5 rounded-full', item.look)} />
+          <span aria-hidden="true" className="flex h-4 items-end">
+            <span className={cx('w-2 rounded-t-full', item.look)} />
           </span>
           {item.label}
         </li>

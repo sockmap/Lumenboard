@@ -7,6 +7,7 @@ import { invalidate, useQuery } from '../lib/query.ts'
 import { useSession } from '../lib/session.tsx'
 import { Button } from '../ui/button.tsx'
 import { FormMessage, TextArea, TextField, Toggle } from '../ui/form.tsx'
+import { Below, Sky } from '../ui/sky.tsx'
 import { LoadFailure, LoadingRows, Panel } from '../ui/surface.tsx'
 import { ThemeSwitch } from '../ui/theme-choice.tsx'
 import { showToast } from '../ui/toast.tsx'
@@ -15,7 +16,7 @@ function Section({ title, about, children }: { title: string; about: string; chi
   return (
     <section className="grid gap-x-10 gap-y-4 border-t border-line py-8 first:border-0 first:pt-0 last:pb-0 md:grid-cols-[16rem_1fr]">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-xl">{title}</h2>
         <p className="mt-1 text-sm text-faint">{about}</p>
       </div>
       <div className="max-w-lg">{children}</div>
@@ -151,11 +152,18 @@ function NetworkPolicy({ networks }: { networks: string[] }) {
 export function SettingsPage() {
   const { data, error, retry } = useQuery<SettingsView>('/api/settings')
   useTitle('Settings on Lumenboard')
-  if (!data) return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+  if (!data) {
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+      </Below>
+    )
+  }
   return (
-    <div className="grid animate-rise gap-6">
-      <h1 className="text-4xl font-bold tracking-tight">Settings</h1>
-      <Panel className="p-5 sm:p-8">
+    <>
+      <Sky title="Settings" />
+      <Below>
+        <div>
         <Section title="Status page" about="What visitors see. Choose which monitors appear in each monitor's own settings.">
           <StatusPageForm initial={data.statusPage} />
         </Section>
@@ -174,7 +182,8 @@ export function SettingsPage() {
             the monitor.
           </p>
         </Section>
-      </Panel>
-    </div>
+        </div>
+      </Below>
+    </>
   )
 }

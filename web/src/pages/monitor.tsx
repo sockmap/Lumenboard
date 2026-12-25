@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import {
-  ArrowLeftIcon,
   ArrowsClockwiseIcon,
   CertificateIcon,
   ChartLineIcon,
@@ -41,6 +40,8 @@ import { cx } from '../ui/cx.ts'
 import { ConfirmDialog } from '../ui/dialog.tsx'
 import { Segmented } from '../ui/form.tsx'
 import { IncidentBadge, MonitorBadges } from '../ui/status.tsx'
+import { BackLink } from '../ui/back-link.tsx'
+import { Below, Sky } from '../ui/sky.tsx'
 import { Bone, LoadFailure, LoadingRows, Notice, Panel, PanelHead } from '../ui/surface.tsx'
 import { showFailure, showToast } from '../ui/toast.tsx'
 import { MonitorForm } from './monitor-form.tsx'
@@ -63,7 +64,7 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-line px-5 py-4 max-sm:nth-[n+3]:border-t max-sm:even:border-l sm:not-first:border-l">
       <dt className="text-sm text-faint">{label}</dt>
-      <dd className="mt-0.5 text-2xl font-semibold tracking-tight">{children}</dd>
+      <dd className="mt-0.5 text-3xl font-bold tracking-tight">{children}</dd>
     </div>
   )
 }
@@ -71,14 +72,12 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
 function Figures({ monitor }: { monitor: MonitorDetail }) {
   const { uptimes } = monitor
   return (
-    <Panel>
-      <dl className="grid grid-cols-2 sm:grid-cols-4">
-        <Figure label="Uptime, 24 hours">{formatUptime(uptimes.day)}</Figure>
-        <Figure label="7 days">{formatUptime(uptimes.week)}</Figure>
-        <Figure label="30 days">{formatUptime(uptimes.month)}</Figure>
-        <Figure label="90 days">{formatUptime(uptimes.quarter)}</Figure>
-      </dl>
-    </Panel>
+    <dl className="grid grid-cols-2 border-y-2 border-edge sm:grid-cols-4">
+      <Figure label="Uptime, 24 hours">{formatUptime(uptimes.day)}</Figure>
+      <Figure label="7 days">{formatUptime(uptimes.week)}</Figure>
+      <Figure label="30 days">{formatUptime(uptimes.month)}</Figure>
+      <Figure label="90 days">{formatUptime(uptimes.quarter)}</Figure>
+    </dl>
   )
 }
 
@@ -180,8 +179,8 @@ function CheckRow({ check, now }: { check: CheckRecord; now: number }) {
     <tr>
       <td className="py-2.5 pr-3 pl-5">
         <span className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="flex h-4 w-2 shrink-0 items-center">
-            <span className={cx('w-2 rounded-full', look)} />
+          <span aria-hidden="true" className="flex h-4 w-2 shrink-0 items-end">
+            <span className={cx('w-2 rounded-t-full', look)} />
           </span>
           <span className="sr-only">{label}: </span>
           <span>
@@ -292,44 +291,45 @@ function Actions({ monitor }: { monitor: MonitorDetail }) {
 function Heading({ monitor }: { monitor: MonitorDetail }) {
   const now = useNow()
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6">
-      <div className="grid min-w-0 gap-3">
-        <MonitorBadges monitor={monitor} />
-        <h1 className="text-4xl font-bold tracking-tight wrap-break-word">{monitor.config.name}</h1>
-        <p className="font-mono text-sm break-all text-soft">{targetText(monitor.config)}</p>
-        <p className="text-soft">
-          {monitor.lastCheckAt === null
-            ? 'Not checked yet'
-            : `${monitor.lastMessage}, ${formatAgo(monitor.lastCheckAt, now)}`}
-        </p>
-      </div>
-      <Actions monitor={monitor} />
-    </div>
+    <Sky title={monitor.config.name} above={<BackLink href="/" label="Board" />}>
+      <p className="max-w-full font-mono text-sm break-all text-soft">{targetText(monitor.config)}</p>
+      <MonitorBadges monitor={monitor} />
+      <p className="text-soft">
+        {monitor.lastCheckAt === null
+          ? 'Not checked yet'
+          : `${monitor.lastMessage}, ${formatAgo(monitor.lastCheckAt, now)}`}
+      </p>
+    </Sky>
   )
 }
 
 export function MonitorPage({ id }: { id: number }) {
   const { data: monitor, error, retry } = useQuery<MonitorDetail>(`/api/monitors/${id}`)
   useTitle(monitor ? `${monitor.config.name} on Lumenboard` : 'Lumenboard')
-  if (!monitor) return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows rows={6} />}</Panel>
+  if (!monitor) {
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows rows={6} />}</Panel>
+      </Below>
+    )
+  }
   return (
-    <div className="grid animate-rise gap-6">
-      <Link href="/" className="flex w-fit items-center gap-1.5 rounded-sm text-sm text-soft hover:text-ink">
-        <ArrowLeftIcon weight="duotone" className="size-4" />
-        Board
-      </Link>
+    <>
       <Heading monitor={monitor} />
-      <Figures monitor={monitor} />
-      <LatencyPanel monitor={monitor} />
-      <HistoryPanel monitor={monitor} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <IncidentList incidents={monitor.incidents} />
-        <CheckTable checks={monitor.recentChecks} />
-      </div>
-      <div className="grid gap-2 px-1 text-sm">
-        {monitor.certExpiresAt !== null && <CertificateLine expiresAt={monitor.certExpiresAt} />}
-        <p className="text-faint">{routine(monitor.config)}</p>
-      </div>
-    </div>
+      <Below>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Actions monitor={monitor} />
+          {monitor.certExpiresAt !== null && <CertificateLine expiresAt={monitor.certExpiresAt} />}
+        </div>
+        <Figures monitor={monitor} />
+        <LatencyPanel monitor={monitor} />
+        <HistoryPanel monitor={monitor} />
+        <div className="grid items-start gap-8 lg:grid-cols-2">
+          <IncidentList incidents={monitor.incidents} />
+          <CheckTable checks={monitor.recentChecks} />
+        </div>
+        <p className="text-center text-sm text-faint">{routine(monitor.config)}</p>
+      </Below>
+    </>
   )
 }

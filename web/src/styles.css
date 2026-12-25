@@ -1,11 +1,13 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/young-serif';
+@import '@fontsource-variable/figtree';
 @import '@fontsource-variable/spline-sans-mono';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Young Serif', Georgia, serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Spline Sans Mono Variable', ui-monospace, Consolas, monospace;
   --color-ground: var(--ground);
   --color-panel: var(--panel);
@@ -17,6 +19,9 @@
   --color-edge: var(--edge);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
+  --color-lamp: #f2b33d;
+  --color-on-lamp: #231a45;
+  --background-image-night: linear-gradient(#171130, #2a1c50 68%, #55305e);
   --color-ok: var(--ok);
   --color-ok-ink: var(--ok-ink);
   --color-ok-wash: var(--ok-wash);
@@ -29,8 +34,8 @@
   --color-socket: var(--socket);
   --color-median: var(--median);
   --color-tail: var(--tail);
-  --radius-control: 10px;
-  --radius-panel: 18px;
+  --radius-control: 8px;
+  --radius-panel: 6px;
   --shadow-float: var(--float);
   --animate-rise: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-breathe: breathe 2.4s ease-in-out infinite;
@@ -39,53 +44,53 @@
 
 :root {
   color-scheme: light;
-  --ground: #edf2f2;
-  --panel: #ffffff;
-  --sunken: #f3f7f7;
-  --ink: #0f262b;
-  --soft: #456067;
-  --faint: #5d747a;
-  --line: #dbe5e6;
-  --edge: #84999e;
-  --brand: #0c5a64;
+  --ground: #ebe4f1;
+  --panel: #f8f4fb;
+  --sunken: #f1eaf6;
+  --ink: #231a45;
+  --soft: #4f4570;
+  --faint: #61567f;
+  --line: #d5c9e2;
+  --edge: #83769f;
+  --brand: #3d2d8a;
   --on-brand: #ffffff;
-  --ok: #17917e;
-  --ok-ink: #0b6658;
-  --ok-wash: #dff3ef;
-  --warn: #cf8a12;
-  --warn-ink: #7f4f00;
-  --warn-wash: #fbefd6;
-  --bad: #d0432f;
-  --bad-ink: #a62c1a;
-  --bad-wash: #fce6e2;
-  --socket: #cfdbdc;
+  --ok: #ba7d0a;
+  --ok-ink: #6b4500;
+  --ok-wash: #fae5b8;
+  --warn: #7a5cc8;
+  --warn-ink: #4d3398;
+  --warn-wash: #e0d5fa;
+  --bad: #b3123f;
+  --bad-ink: #9c1d2b;
+  --bad-wash: #fad9da;
+  --socket: #cabddb;
   --median: #1f74c4;
   --tail: #b0487f;
-  --float: 0 1px 2px rgb(15 38 43 / 0.06), 0 12px 32px -8px rgb(15 38 43 / 0.22);
+  --float: 0 1px 2px rgb(35 26 69 / 0.06), 0 12px 32px -8px rgb(35 26 69 / 0.22);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --ground: #0a171b;
-  --panel: #11242a;
-  --sunken: #0d1d22;
-  --ink: #e6f1f0;
-  --soft: #abc0c2;
-  --faint: #8aa2a6;
-  --line: #213a41;
-  --edge: #5b757b;
-  --brand: #86dfd1;
-  --on-brand: #052320;
-  --ok: #2fb8a1;
-  --ok-ink: #7be0cf;
-  --ok-wash: #123a38;
-  --warn: #e0a33a;
-  --warn-ink: #f3c474;
-  --warn-wash: #3a2f16;
-  --bad: #ee6a5a;
-  --bad-ink: #ffa195;
-  --bad-wash: #42211f;
-  --socket: #29444b;
+  --ground: #130f27;
+  --panel: #1e1838;
+  --sunken: #181330;
+  --ink: #f3ecdf;
+  --soft: #c5bbd3;
+  --faint: #a398b8;
+  --line: #352c58;
+  --edge: #7c6fa3;
+  --brand: #f5b945;
+  --on-brand: #231a45;
+  --ok: #cd9120;
+  --ok-ink: #ffd685;
+  --ok-wash: #3d2e2b;
+  --warn: #9a80de;
+  --warn-ink: #cbb8ff;
+  --warn-wash: #33285f;
+  --bad: #e8536a;
+  --bad-ink: #ffaaa2;
+  --bad-wash: #4a1f33;
+  --socket: #40356a;
   --median: #4a9be8;
   --tail: #cf6aa0;
   --float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
@@ -94,10 +99,6 @@
 @layer base {
   html {
     background: var(--ground);
-
-    @media (width >= 40rem) {
-      scrollbar-gutter: stable;
-    }
   }
 
   body {
@@ -126,17 +127,22 @@
     text-wrap: balance;
   }
 
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
   dialog {
     color: inherit;
   }
 
   dialog::backdrop {
-    background: rgb(6 20 24 / 0.55);
+    background: rgb(14 10 32 / 0.6);
     backdrop-filter: blur(3px);
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--brand) 28%, transparent);
+    background: color-mix(in oklab, var(--color-lamp) 45%, transparent);
   }
 }
 

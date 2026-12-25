@@ -23,8 +23,9 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/spline-sans-mono": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

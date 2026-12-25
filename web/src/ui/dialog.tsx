@@ -31,12 +31,12 @@ export function Dialog({ title, onClose, wide = false, children }: DialogProps) 
         onClose()
       }}
       className={cx(
-        'm-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] animate-rise overflow-y-auto rounded-panel border border-line bg-panel shadow-float',
+        'm-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] animate-rise overflow-y-auto rounded-t-[28px] rounded-b-panel bg-panel shadow-float',
         wide ? 'max-w-2xl' : 'max-w-md',
       )}
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-panel py-3 pr-3 pl-6">
-        <h2 id={titleId} className="text-lg font-semibold">
+        <h2 id={titleId} className="text-xl">
           {title}
         </h2>
         <Button look="ghost" size="icon" aria-label="Close" onClick={onClose}>

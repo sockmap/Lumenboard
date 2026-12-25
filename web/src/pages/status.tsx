@@ -1,41 +1,30 @@
 import { MoonStarsIcon, SunHorizonIcon } from '@phosphor-icons/react'
 import type { IncidentEventKind, PublicIncident, PublicMonitor, PublicStatus } from '../../../shared/types.ts'
 import { LampLegend, LampStrip, lampsFromDays } from '../charts/strip.tsx'
-import { formatDate, formatDuration, formatMoment, formatUptime, plural } from '../lib/format.ts'
+import { formatDate, formatDuration, formatMoment, formatUptime } from '../lib/format.ts'
 import { useNow, useTitle } from '../lib/hooks.ts'
 import { useLiveStatus } from '../lib/live.ts'
 import { useQuery } from '../lib/query.ts'
-import { LampMark } from '../ui/brand.tsx'
-import { cx } from '../ui/cx.ts'
-import { IncidentBadge, Lamp, StatusBadge } from '../ui/status.tsx'
+import { WindowMark } from '../ui/brand.tsx'
+import { IncidentBadge, StatusBadge } from '../ui/status.tsx'
+import { Sky, Town } from '../ui/sky.tsx'
 import { LoadFailure, LoadingRows, Notice, Panel, PanelHead } from '../ui/surface.tsx'
 import { ThemeSwitch } from '../ui/theme-choice.tsx'
 
-interface Summary {
-  text: string
-  status: 'up' | 'degraded' | 'down' | 'pending'
-  wash: string
-}
-
-function summarise(monitors: PublicMonitor[]): Summary {
+function summarise(monitors: PublicMonitor[]): string {
   const inState = (status: PublicMonitor['status']) => monitors.filter((monitor) => monitor.status === status)
   const down = inState('down')
   const degraded = inState('degraded')
-  if (down.length > 0) {
-    const text = down.length === 1 ? `${down[0]?.name} is down` : `${down.length} services are down`
-    return { text, status: 'down', wash: 'bg-bad-wash text-bad-ink' }
-  }
+  if (down.length > 0) return down.length === 1 ? `${down[0]?.name} is down` : `${down.length} services are down`
   if (degraded.length > 0) {
-    const text = degraded.length === 1 ? `${degraded[0]?.name} is degraded` : `${degraded.length} services are degraded`
-    return { text, status: 'degraded', wash: 'bg-warn-wash text-warn-ink' }
+    return degraded.length === 1 ? `${degraded[0]?.name} is degraded` : `${degraded.length} services are degraded`
   }
-  if (inState('up').length === 0) return { text: 'No current results', status: 'pending', wash: 'bg-ink/7 text-ink' }
-  return { text: 'Everything is up', status: 'up', wash: 'bg-ok-wash text-ok-ink' }
+  return inState('up').length === 0 ? 'No current results' : 'Everything is up'
 }
 
 function MonitorHistory({ monitor }: { monitor: PublicMonitor }) {
   return (
-    <li className="grid gap-3 px-5 py-5">
+    <li className="grid gap-3 py-5">
       <div className="flex items-center justify-between gap-4">
         <h3 className="min-w-0 truncate font-semibold">{monitor.name}</h3>
         <StatusBadge status={monitor.status} />
@@ -103,24 +92,19 @@ function StatusBody({ status }: { status: PublicStatus }) {
       </Panel>
     )
   }
-  const summary = summarise(status.monitors)
   return (
     <>
-      <div className={cx('flex items-center gap-4 rounded-panel px-6 py-6', summary.wash)}>
-        <Lamp status={summary.status} className="size-4" />
-        <p className="text-2xl font-bold tracking-tight sm:text-3xl">{summary.text}</p>
-      </div>
-      <Panel>
-        <PanelHead title="Services" note={`${plural(status.monitors.length, 'service')}, days counted in UTC`} />
-        <ul className="divide-y divide-line border-t border-line">
+      <section>
+        <h2 className="border-b-2 border-edge pb-2.5 text-xl">Services</h2>
+        <ul className="divide-y divide-line">
           {status.monitors.map((monitor, index) => (
             <MonitorHistory key={index} monitor={monitor} />
           ))}
         </ul>
-        <div className="border-t border-line px-5 py-3">
+        <div className="border-t border-line pt-4">
           <LampLegend />
         </div>
-      </Panel>
+      </section>
       <Panel>
         <PanelHead title="Incidents" note="Last 14 days" />
         {status.incidents.length === 0 ? (
@@ -143,23 +127,30 @@ export function StatusPage() {
   const live = useLiveStatus()
   const { data, error, retry } = useQuery<PublicStatus>('/api/status')
   useTitle(data?.title ?? 'Service status')
+  const residents = data?.monitors.map(({ name, status }, index) => ({ id: index + 1, name, status })) ?? []
   return (
-    <main className="mx-auto grid max-w-3xl gap-6 px-4 py-10 sm:py-16">
-      {data && (
-        <header>
-          <h1 className="text-4xl font-bold tracking-tight wrap-break-word">{data.title}</h1>
-          {data.description && <p className="mt-2 text-lg whitespace-pre-wrap text-soft">{data.description}</p>}
-        </header>
-      )}
-      {!data && <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>}
-      {data && <StatusBody status={data} />}
-      <footer className="flex flex-wrap items-center justify-between gap-4 text-sm text-faint">
-        <span className="flex items-center gap-2">
-          <LampMark className="size-6" />
-          Lumenboard{live === 'lost' && ', reconnecting'}
-        </span>
-        <ThemeSwitch />
-      </footer>
+    <main>
+      <Sky
+        title={data ? summarise(data.monitors) : 'Service status'}
+        above={data && <p className="text-lg wrap-break-word text-soft">{data.title}</p>}
+        scene={<Town residents={residents} label="A street at night whose houses stand for services" />}
+      >
+        {data?.description && <p className="max-w-xl whitespace-pre-wrap text-soft">{data.description}</p>}
+      </Sky>
+      <div className="mx-auto grid max-w-3xl gap-10 px-4 py-10">
+        {data ? (
+          <StatusBody status={data} />
+        ) : (
+          <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+        )}
+        <footer className="flex flex-wrap items-center justify-between gap-4 text-sm text-faint">
+          <span className="flex items-center gap-2">
+            <WindowMark className="size-7" />
+            Lumenboard{live === 'lost' && ', reconnecting'}
+          </span>
+          <ThemeSwitch />
+        </footer>
+      </div>
     </main>
   )
 }

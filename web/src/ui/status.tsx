@@ -34,7 +34,7 @@ export function Lamp({ status, className }: { status: MonitorStatus; className?:
     <span aria-hidden="true" className={cx('relative inline-flex size-3 shrink-0', className)}>
       {urgent && <span className={cx('absolute inset-0 animate-breathe rounded-full opacity-50', dot)} />}
       <span
-        className={cx('relative size-full', status === 'down' ? 'rotate-45 rounded-[2px]' : 'rounded-full', dot)}
+        className={cx('relative size-full', status === 'down' ? 'rotate-45 rounded-[2px]' : 'rounded-t-full rounded-b-[2px]', dot)}
       />
     </span>
   )

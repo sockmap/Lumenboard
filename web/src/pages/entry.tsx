@@ -5,15 +5,17 @@ import { request, toRequestError, type RequestError } from '../lib/api.ts'
 import { formatDuration } from '../lib/format.ts'
 import { useNow, useTitle } from '../lib/hooks.ts'
 import { useSession } from '../lib/session.tsx'
-import { LampMark } from '../ui/brand.tsx'
+import { letterPanes, WindowMark } from '../ui/brand.tsx'
 import { Button } from '../ui/button.tsx'
 import { TextField } from '../ui/form.tsx'
+import { NightBackdrop, Town } from '../ui/sky.tsx'
 
 const minimumPassword = 12
+const street = Array.from({ length: 5 }, (_, index) => ({ id: index + 1, name: 'A house', status: 'up' as const }))
 
-function lampsFor(username: string, password: string, repeated: string): number {
+function panesFor(username: string, password: string, repeated: string): number {
   const named = username.trim() === '' ? 0 : 1
-  const strength = Math.min(3, Math.floor((password.length / minimumPassword) * 3))
+  const strength = Math.min(2, Math.floor((password.length / minimumPassword) * 2))
   const confirmed = password.length >= minimumPassword && password === repeated ? 1 : 0
   return named + strength + confirmed
 }
@@ -59,18 +61,17 @@ export function EntryPage({ session }: { session: SessionView }) {
 
   const fields = failure?.error.fields ?? {}
   return (
-    <main className="grid min-h-dvh content-start lg:grid-cols-[1.1fr_1fr] lg:content-stretch">
-      <div className="flex items-center gap-4 bg-[#0b3a42] px-6 py-6 text-[#e4f5f2] sm:px-10 lg:flex-col lg:items-start lg:justify-between lg:p-14">
-        <p className="order-2 text-lg font-bold tracking-tight lg:order-none">Lumenboard</p>
-        <LampMark lit={setup ? lampsFor(username, password, repeated) : 5} className="w-14 lg:-ml-10 lg:w-full lg:max-w-md" />
-        <p className="hidden max-w-sm text-3xl leading-tight font-semibold tracking-tight text-balance lg:block">
-          Keep the lights on.
-        </p>
-      </div>
-      <div className="flex items-start justify-center px-5 py-10 lg:items-center">
-        <form onSubmit={submit} noValidate className="grid w-full max-w-sm animate-rise gap-5">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">{setup ? 'Create your account' : 'Sign in'}</h1>
+    <main className="relative grid min-h-dvh grid-rows-[1fr_auto]">
+      <NightBackdrop />
+      <div className="relative grid place-items-center px-4 py-8">
+        <form
+          onSubmit={submit}
+          noValidate
+          className="grid w-full max-w-md animate-rise gap-5 rounded-t-[200px] rounded-b-panel bg-panel px-7 pt-12 pb-8 shadow-float sm:px-11"
+        >
+          <WindowMark lit={setup ? panesFor(username, password, repeated) : letterPanes} className="mx-auto size-24" />
+          <div className="text-center">
+            <h1 className="font-display text-3xl">{setup ? 'Create your account' : 'Sign in'}</h1>
             <p className="mt-1.5 text-soft">
               {setup
                 ? 'This is the only account on this server. It can see and change everything.'
@@ -133,6 +134,9 @@ export function EntryPage({ session }: { session: SessionView }) {
               : 'Forgot it? Run "npm run reset-account" on the server. Your monitors are kept.'}
           </p>
         </form>
+      </div>
+      <div className="relative">
+        <Town residents={street} label="A street at night" />
       </div>
     </main>
   )

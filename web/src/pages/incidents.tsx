@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import {
   ArrowDownRightIcon,
-  ArrowLeftIcon,
   ArrowsClockwiseIcon,
   ArrowUpRightIcon,
   ChatTextIcon,
   CheckCircleIcon,
   EyeIcon,
   HandPalmIcon,
+  MoonStarsIcon,
   SirenIcon,
-  SunHorizonIcon,
   type Icon,
 } from '@phosphor-icons/react'
 import type { Incident, IncidentDetail, IncidentEventKind } from '../../../shared/types.ts'
@@ -23,7 +22,9 @@ import { Button } from '../ui/button.tsx'
 import { cx } from '../ui/cx.ts'
 import { TextArea, Toggle } from '../ui/form.tsx'
 import { IncidentBadge, Lamp, severityStatus } from '../ui/status.tsx'
-import { LoadFailure, LoadingRows, Notice, Panel, PanelHead } from '../ui/surface.tsx'
+import { BackLink } from '../ui/back-link.tsx'
+import { Below, Sky } from '../ui/sky.tsx'
+import { LoadFailure, LoadingRows, Notice, Panel } from '../ui/surface.tsx'
 import { showFailure, showToast } from '../ui/toast.tsx'
 
 function IncidentRow({ incident }: { incident: Incident }) {
@@ -31,7 +32,7 @@ function IncidentRow({ incident }: { incident: Incident }) {
   const resolved = incident.resolvedAt !== null
   const length = formatDuration((incident.resolvedAt ?? now) - incident.openedAt)
   return (
-    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-sunken">
+    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-2 py-4 transition-colors hover:bg-panel">
       <Lamp status={severityStatus(incident.severity, resolved)} />
       <div className="min-w-0 flex-1 basis-56">
         <Link href={`/incidents/${incident.id}`} className="block truncate font-semibold after:absolute after:inset-0">
@@ -51,38 +52,44 @@ function IncidentRow({ incident }: { incident: Incident }) {
 
 function IncidentGroup({ title, incidents }: { title: string; incidents: Incident[] }) {
   return (
-    <Panel>
-      <PanelHead title={title} />
-      <ul className="divide-y divide-line border-t border-line">
+    <section>
+      <h2 className="border-b-2 border-edge pb-2.5 text-xl">{title}</h2>
+      <ul className="divide-y divide-line">
         {incidents.map((incident) => (
           <IncidentRow key={incident.id} incident={incident} />
         ))}
       </ul>
-    </Panel>
+    </section>
   )
 }
 
 export function IncidentsPage() {
   const { data, error, retry } = useQuery<Incident[]>('/api/incidents')
   useTitle('Incidents on Lumenboard')
-  if (!data) return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+  if (!data) {
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+      </Below>
+    )
+  }
   const open = data.filter((incident) => incident.resolvedAt === null)
   const resolved = data.filter((incident) => incident.resolvedAt !== null)
   return (
-    <div className="grid animate-rise gap-6">
-      <h1 className="text-4xl font-bold tracking-tight">
-        {open.length === 0 ? 'No open incidents.' : `${open.length} open right now.`}
-      </h1>
-      {data.length === 0 && (
-        <Panel>
-          <Notice icon={SunHorizonIcon} title="A clean record">
-            Incidents open on their own when checks keep failing, and close when the service recovers.
-          </Notice>
-        </Panel>
-      )}
-      {open.length > 0 && <IncidentGroup title="Open" incidents={open} />}
-      {resolved.length > 0 && <IncidentGroup title="Resolved" incidents={resolved} />}
-    </div>
+    <>
+      <Sky title={open.length === 0 ? 'No open incidents.' : `${open.length} open right now.`} />
+      <Below>
+        {data.length === 0 && (
+          <Panel>
+            <Notice icon={MoonStarsIcon} title="A quiet night so far">
+              Incidents open on their own when checks keep failing, and close when the service recovers.
+            </Notice>
+          </Panel>
+        )}
+        {open.length > 0 && <IncidentGroup title="Open" incidents={open} />}
+        {resolved.length > 0 && <IncidentGroup title="Resolved" incidents={resolved} />}
+      </Below>
+    </>
   )
 }
 
@@ -175,7 +182,13 @@ export function IncidentPage({ id }: { id: number }) {
   const { data: incident, error, retry } = useQuery<IncidentDetail>(`/api/incidents/${id}`)
   const [busy, setBusy] = useState(false)
   useTitle(incident ? `${incident.monitorName} incident on Lumenboard` : 'Lumenboard')
-  if (!incident) return <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+  if (!incident) {
+    return (
+      <Below>
+        <Panel>{error ? <LoadFailure error={error} retry={retry} /> : <LoadingRows />}</Panel>
+      </Below>
+    )
+  }
   const resolved = incident.resolvedAt !== null
   const verb = resolved ? 'was' : 'has been'
   const state = incident.severity === 'outage' ? 'down' : 'degraded'
@@ -194,47 +207,45 @@ export function IncidentPage({ id }: { id: number }) {
   }
 
   return (
-    <div className="grid animate-rise gap-6">
-      <Link href="/incidents" className="flex w-fit items-center gap-1.5 rounded-sm text-sm text-soft hover:text-ink">
-        <ArrowLeftIcon weight="duotone" className="size-4" />
-        Incidents
-      </Link>
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="grid min-w-0 gap-3">
-          <span>
-            <IncidentBadge severity={incident.severity} resolved={resolved} />
-          </span>
-          <h1 className="text-4xl font-bold tracking-tight wrap-break-word">
+    <>
+      <Sky
+        above={<BackLink href="/incidents" label="Incidents" />}
+        title={
+          <>
             <Link
               href={`/monitors/${incident.monitorId}`}
-              className="rounded-sm decoration-edge decoration-2 underline-offset-4 hover:underline"
+              className="rounded-sm decoration-lamp decoration-2 underline-offset-8 hover:underline"
             >
               {incident.monitorName}
             </Link>{' '}
             {verb} {state} for {formatDuration((incident.resolvedAt ?? now) - incident.openedAt)}
-          </h1>
-          <p className="text-lg text-soft">{incident.cause}</p>
-        </div>
+          </>
+        }
+      >
+        <p className="text-lg text-soft">{incident.cause}</p>
+        <IncidentBadge severity={incident.severity} resolved={resolved} />
         {!resolved && incident.acknowledgedAt === null && (
-          <Button look="primary" busy={busy} onClick={() => void acknowledge()}>
+          <Button look="primary" className="mt-2" busy={busy} onClick={() => void acknowledge()}>
             <HandPalmIcon weight="duotone" className="size-5" />
             Acknowledge
           </Button>
         )}
-      </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <Panel>
-          <PanelHead title="Timeline" />
-          <ol className="px-5 pt-2 pb-6">
-            {mergeTimeline(incident.events).map((entry) => (
-              <TimelineItem key={entry.id} entry={entry} />
-            ))}
-          </ol>
-        </Panel>
-        <Panel className="p-5">
-          <NoteForm incidentId={id} />
-        </Panel>
-      </div>
-    </div>
+      </Sky>
+      <Below>
+        <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <section>
+            <h2 className="mb-6 border-b-2 border-edge pb-2.5 text-xl">Timeline</h2>
+            <ol>
+              {mergeTimeline(incident.events).map((entry) => (
+                <TimelineItem key={entry.id} entry={entry} />
+              ))}
+            </ol>
+          </section>
+          <Panel className="p-6">
+            <NoteForm incidentId={id} />
+          </Panel>
+        </div>
+      </Below>
+    </>
   )
 }

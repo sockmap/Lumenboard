@@ -4,6 +4,7 @@ import type { IncidentEvent, LatencyPoint } from '../shared/types.ts'
 import { linePath, niceScale, splitRuns, timeTicks } from '../web/src/lib/chart.ts'
 import { formatAgo, formatDuration, formatInterval, formatLatency, formatUptime, plural } from '../web/src/lib/format.ts'
 import { mergeTimeline } from '../web/src/lib/timeline.ts'
+import { layOutTown, type Resident } from '../web/src/lib/town.ts'
 
 test('uptime never rounds up to a perfect score', () => {
   assert.equal(formatUptime(1), '100%')
@@ -62,4 +63,22 @@ test('public twins fold into the private timeline entry', () => {
     event(4, 'note', 'public', true),
   ])
   assert.deepEqual(merged.map((entry) => [entry.message, entry.publicMessage]), [['HTTP 500', 'Outage detected'], ['private', null], ['public', null]])
+})
+
+test('the town fits its width, keeps its order and never hides trouble', () => {
+  const residents = Array.from({ length: 40 }, (_, index): Resident => ({
+    id: index + 1,
+    name: `Service ${index + 1}`,
+    status: index === 39 ? 'down' : 'up',
+  }))
+  for (const width of [320, 366, 1256]) {
+    const houses = layOutTown(residents, width)
+    const last = houses.at(-1)
+    assert.ok(houses.length > 0 && houses.length < 40)
+    assert.ok((houses[0]?.x ?? -1) >= 0 && last && last.x + last.width <= width)
+    assert.equal(last.resident.id, 40)
+    const ids = houses.map((house) => house.resident.id)
+    assert.deepEqual(ids, ids.toSorted((left, right) => left - right))
+  }
+  assert.deepEqual(layOutTown([], 400), [])
 })

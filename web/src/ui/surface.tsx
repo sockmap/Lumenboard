@@ -5,14 +5,14 @@ import { Button } from './button.tsx'
 import { cx } from './cx.ts'
 
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cx('rounded-panel border border-line bg-panel', className)}>{children}</section>
+  return <section className={cx('rounded-t-[28px] rounded-b-panel bg-panel', className)}>{children}</section>
 }
 
 export function PanelHead({ title, note, children }: { title: string; note?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 pt-6 pb-3">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-xl">{title}</h2>
         {note && <p className="text-sm text-faint">{note}</p>}
       </div>
       {children}
@@ -31,7 +31,7 @@ export function Notice({ icon: IconGlyph, title, children, action }: NoticeProps
   return (
     <div className="grid animate-rise justify-items-center gap-3 px-6 py-14 text-center">
       <IconGlyph weight="duotone" className="size-11 text-brand" />
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       <p className="max-w-md text-soft">{children}</p>
       {action && <div className="mt-2">{action}</div>}
     </div>
