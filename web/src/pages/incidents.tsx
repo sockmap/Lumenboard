@@ -39,7 +39,7 @@ function IncidentRow({ incident }: { incident: Incident }) {
         </Link>
         <p className="truncate text-sm text-faint">{incident.cause}</p>
       </div>
-      <p className="text-sm text-soft tabular-nums max-sm:w-full max-sm:pl-7">
+      <p className="text-sm text-soft max-sm:w-full max-sm:pl-7">
         {formatDate(incident.openedAt)}, {formatTime(incident.openedAt)} for {length}
       </p>
       <span className="max-sm:hidden">
@@ -108,7 +108,7 @@ function TimelineItem({ entry }: { entry: TimelineEntry }) {
       <div className="min-w-0 pt-1">
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="font-semibold">{isPublicNote ? 'Public update' : title}</span>
-          <time dateTime={new Date(entry.at).toISOString()} className="text-sm text-faint tabular-nums">
+          <time dateTime={new Date(entry.at).toISOString()} className="text-sm text-faint">
             {formatMoment(entry.at)}
           </time>
         </p>

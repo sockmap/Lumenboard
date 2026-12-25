@@ -75,8 +75,8 @@ function MonitorRow({ monitor }: { monitor: MonitorSummary }) {
         label={`${config.name} history`}
         className="z-10 max-lg:order-last max-lg:col-span-2"
       />
-      <p className="text-right tabular-nums max-lg:hidden">{formatLatency(monitor.lastLatencyMs)}</p>
-      <p className="text-right font-medium tabular-nums">{formatUptime(monitor.uptime)}</p>
+      <p className="text-right max-lg:hidden">{formatLatency(monitor.lastLatencyMs)}</p>
+      <p className="text-right font-medium">{formatUptime(monitor.uptime)}</p>
     </li>
   )
 }

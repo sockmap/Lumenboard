@@ -44,6 +44,8 @@ export function linePath(run: PlotPoint[], x: (index: number) => number, y: (val
 
 export function timeTicks(count: number, slots: number): number[] {
   if (count <= 1) return [0]
-  const total = Math.min(count, Math.max(2, slots))
-  return Array.from({ length: total }, (_, index) => Math.round((index * (count - 1)) / (total - 1)))
+  const last = count - 1
+  const step = Math.ceil(last / Math.max(1, slots - 1))
+  const total = Math.floor(last / step) + 1
+  return Array.from({ length: total }, (_, index) => last - (total - 1 - index) * step)
 }

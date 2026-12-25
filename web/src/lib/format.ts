@@ -49,6 +49,11 @@ const utcDayMonth = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 
 export const formatTime = (at: number) => timeOnly.format(at)
 export const formatDate = (at: number) => dayMonth.format(at)
 export const formatDay = (value: string) => utcDayMonth.format(Date.parse(value))
+export function formatClock(at: number, now: number): string {
+  const sameDay = new Date(at).toDateString() === new Date(now).toDateString()
+  return sameDay ? timeWithSeconds.format(at) : formatMoment(at)
+}
+
 export const formatMoment = (at: number) => `${dayMonth.format(at)}, ${timeWithSeconds.format(at)}`
 
 export function formatWindow(start: number, width: number): string {

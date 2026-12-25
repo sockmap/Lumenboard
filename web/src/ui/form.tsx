@@ -112,15 +112,22 @@ export function Toggle({ label, hint, checked, onChange }: ToggleProps) {
   const id = useId()
   return (
     <div className="flex items-start justify-between gap-6">
-      <label htmlFor={id} className="cursor-pointer">
-        <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-sm text-faint">{hint}</span>}
-      </label>
+      <div>
+        <label htmlFor={id} className="block cursor-pointer text-sm font-medium">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="text-sm text-faint">
+            {hint}
+          </p>
+        )}
+      </div>
       <button
         type="button"
         id={id}
         role="switch"
         aria-checked={checked}
+        aria-describedby={describedBy(id, hint, undefined)}
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors',

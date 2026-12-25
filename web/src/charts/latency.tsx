@@ -64,7 +64,7 @@ export function LatencyChart({ points, range }: { points: LatencyPoint[]; range:
   const y = (value: number) => inset.top + plotHeight * (1 - value / scale.max)
   const bucket = (points[1]?.start ?? 0) - (points[0]?.start ?? 0)
   const tickLabel = range === '1h' || range === '24h' ? formatTime : formatDate
-  const ticks = timeTicks(points.length, Math.floor(plotWidth / 96))
+  const ticks = timeTicks(points.length, Math.floor(plotWidth / 110))
   const shown = active === null ? undefined : points[active]
   const clamp = (index: number) => Math.min(Math.max(index, 0), points.length - 1)
 
@@ -103,7 +103,7 @@ export function LatencyChart({ points, range }: { points: LatencyPoint[]; range:
           {scale.ticks.map((tick) => (
             <g key={tick}>
               <line x1={inset.left} x2={width - inset.right} y1={y(tick)} y2={y(tick)} className="stroke-line" />
-              <text x={inset.left - 10} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-faint text-xs tabular-nums">
+              <text x={inset.left - 10} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-faint text-xs">
                 {tick === 0 ? '0' : tick < 1 ? `${tick} ms` : formatLatency(tick)}
               </text>
             </g>
@@ -113,8 +113,8 @@ export function LatencyChart({ points, range }: { points: LatencyPoint[]; range:
               key={index}
               x={x(index)}
               y={height - 6}
-              textAnchor={position === 0 ? 'start' : position === ticks.length - 1 ? 'end' : 'middle'}
-              className="fill-faint text-xs tabular-nums"
+              textAnchor={position === ticks.length - 1 ? 'end' : 'middle'}
+              className="fill-faint text-xs"
             >
               {tickLabel(points[index]?.start ?? 0)}
             </text>
@@ -179,7 +179,7 @@ export function LatencyChart({ points, range }: { points: LatencyPoint[]; range:
       <details className="group text-sm">
         <summary className="w-fit rounded-sm text-soft hover:text-ink">Show as a table</summary>
         <div className="mt-3 max-h-72 overflow-auto rounded-control border border-line">
-          <table className="w-full text-left tabular-nums">
+          <table className="w-full text-left">
             <thead className="sticky top-0 bg-sunken text-soft">
               <tr>
                 {['Period', 'Median', '95th', 'Checks', 'Failed'].map((heading) => (

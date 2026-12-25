@@ -94,7 +94,10 @@
 @layer base {
   html {
     background: var(--ground);
-    scrollbar-gutter: stable;
+
+    @media (width >= 40rem) {
+      scrollbar-gutter: stable;
+    }
   }
 
   body {

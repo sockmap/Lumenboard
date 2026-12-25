@@ -24,6 +24,7 @@ import { LampLegend, LampStrip, lampsFromDays } from '../charts/strip.tsx'
 import { request } from '../lib/api.ts'
 import {
   formatAgo,
+  formatClock,
   formatDuration,
   formatInterval,
   formatLatency,
@@ -173,7 +174,7 @@ const outcomeMarks: Record<Outcome, { label: string; look: string }> = {
   down: { label: 'Failed', look: 'h-4 bg-bad' },
 }
 
-function CheckRow({ check }: { check: CheckRecord }) {
+function CheckRow({ check, now }: { check: CheckRecord; now: number }) {
   const { label, look } = outcomeMarks[check.outcome]
   return (
     <tr>
@@ -189,13 +190,14 @@ function CheckRow({ check }: { check: CheckRecord }) {
           </span>
         </span>
       </td>
-      <td className="px-3 py-2.5 whitespace-nowrap text-faint tabular-nums">{formatMoment(check.at)}</td>
-      <td className="py-2.5 pr-5 pl-3 text-right whitespace-nowrap tabular-nums">{formatLatency(check.latencyMs)}</td>
+      <td className="px-3 py-2.5 whitespace-nowrap text-faint">{formatClock(check.at, now)}</td>
+      <td className="py-2.5 pr-5 pl-3 text-right whitespace-nowrap">{formatLatency(check.latencyMs)}</td>
     </tr>
   )
 }
 
 function CheckTable({ checks }: { checks: CheckRecord[] }) {
+  const now = useNow()
   return (
     <Panel>
       <PanelHead title="Recent checks" />
@@ -213,7 +215,7 @@ function CheckTable({ checks }: { checks: CheckRecord[] }) {
             </thead>
             <tbody className="divide-y divide-line">
               {checks.map((check) => (
-                <CheckRow key={check.id} check={check} />
+                <CheckRow key={check.id} check={check} now={now} />
               ))}
             </tbody>
           </table>
@@ -235,8 +237,8 @@ function Actions({ monitor }: { monitor: MonitorDetail }) {
     setBusy(task)
     try {
       await request(method, address)
+      invalidate(task === 'delete' ? '/api/monitors?' : '/api/monitors')
       if (task === 'delete') navigate('/')
-      invalidate('/api/monitors')
       showToast(done)
     } catch (error) {
       showFailure(error)
@@ -246,7 +248,7 @@ function Actions({ monitor }: { monitor: MonitorDetail }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-sm:[&>button:not(:last-of-type)]:px-3">
       <Button
         look="primary"
         busy={busy === 'check'}

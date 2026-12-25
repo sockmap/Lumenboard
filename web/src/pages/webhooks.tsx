@@ -146,7 +146,7 @@ function DeliveryRow({ delivery }: { delivery: Delivery }) {
           {nextIn > 0 && `. Next try in ${formatDuration(nextIn + 999)}`}
         </p>
       </div>
-      <span className="text-faint tabular-nums">{formatMoment(delivery.createdAt)}</span>
+      <span className="text-faint max-sm:w-full max-sm:pl-9">{formatMoment(delivery.createdAt)}</span>
       {delivery.state === 'failed' && (
         <Button size="small" onClick={() => void retry()}>
           <ArrowCounterClockwiseIcon weight="duotone" className="size-4.5" />
