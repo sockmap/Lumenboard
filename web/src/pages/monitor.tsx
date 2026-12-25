@@ -248,7 +248,7 @@ function Actions({ monitor }: { monitor: MonitorDetail }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-2 max-sm:[&>button:not(:last-of-type)]:px-3">
+    <div className="flex flex-wrap gap-2 max-sm:gap-1.5 max-sm:[&>button:not(:last-of-type)]:px-2.5">
       <Button
         look="primary"
         busy={busy === 'check'}
