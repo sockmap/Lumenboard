@@ -50,12 +50,11 @@ export class Scheduler {
     return true
   }
 
-  async stop(): Promise<void> {
+  stop(): void {
     this.#stopped = true
-    const running = [...this.#slots.values()].map((slot) => slot.running)
-    for (const id of [...this.#slots.keys()]) this.remove(id)
+    for (const slot of this.#slots.values()) clearTimeout(slot.timer)
+    this.#slots.clear()
     for (const release of this.#waiting.splice(0)) release()
-    await Promise.all(running)
   }
 
   #replace(monitorId: number, config: MonitorConfig): Slot {
