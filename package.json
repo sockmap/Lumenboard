@@ -15,7 +15,7 @@
     "build:web": "vite build",
     "start": "node dist/app/server/main.js",
     "reset-account": "node dist/app/server/main.js reset-account",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
     "lint": "oxlint --deny-warnings",
     "test": "node --test --test-timeout=60000 \"tests/*.test.ts\"",
     "e2e": "node e2e/run.ts",
