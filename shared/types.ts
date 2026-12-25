@@ -45,6 +45,7 @@ export interface MonitorSummary {
   openIncidentId: number | null
   uptime: number | null
   strip: StripCell[]
+  createdAt: number
 }
 
 export interface CheckRecord {
@@ -84,7 +85,6 @@ export interface MonitorDetail extends MonitorSummary {
   days: DayCell[]
   recentChecks: CheckRecord[]
   incidents: Incident[]
-  createdAt: number
 }
 
 export type IncidentEventKind =

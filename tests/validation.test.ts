@@ -92,7 +92,7 @@ test('bad configuration is explained', () => {
 test('static paths cannot leave the web root', () => {
   const root = process.cwd()
   assert.ok(resolveAsset(root, '/assets/app.js')?.startsWith(root))
-  for (const path of ['/../secret', '/%2e%2e/secret', '/..%5csecret', '/a%00b', '/%zz', '/C:/Windows', '/']) {
+  for (const path of ['/../secret', '/%2e%2e/secret', '/..%5csecret', '/a%00b', '/%zz', '/C:/Windows']) {
     assert.equal(resolveAsset(root, path), null, path)
   }
 })

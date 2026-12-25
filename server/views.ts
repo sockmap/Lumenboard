@@ -25,6 +25,7 @@ export function summarise(stores: Stores, monitor: MonitorRecord, range: Range, 
     openIncidentId: open?.id ?? null,
     uptime: stores.history.uptimeSince(monitor.id, windowStart(stripShapes[range], now)),
     strip: stores.history.strip(monitor.id, range, now),
+    createdAt: monitor.createdAt,
   }
 }
 
@@ -36,7 +37,6 @@ export function describeMonitor(stores: Stores, monitor: MonitorRecord, range: R
     uptimes: stores.history.uptimes(monitor.id, days, now),
     recentChecks: stores.history.latest(monitor.id, 25),
     incidents: stores.incidents.forMonitor(monitor.id, 10),
-    createdAt: monitor.createdAt,
   }
 }
 
