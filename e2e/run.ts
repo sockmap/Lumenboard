@@ -301,6 +301,7 @@ async function run(browser: Browser): Promise<void> {
 async function tourVariants(browser: Browser, signedIn: BrowserContext): Promise<void> {
   const storageState = await signedIn.storageState()
   const variants = [
+    { name: 'light', width: 1280, colorScheme: 'light' },
     { name: 'dark', width: 1280, colorScheme: 'dark' },
     { name: 'mobile-light', width: 390, colorScheme: 'light' },
     { name: 'mobile-dark', width: 390, colorScheme: 'dark' },
