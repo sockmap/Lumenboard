@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
     "lint": "oxlint --deny-warnings",
     "test": "node --test --test-timeout=60000 \"tests/*.test.ts\"",
+    "demo": "node scripts/demo.ts",
     "e2e": "node e2e/run.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
