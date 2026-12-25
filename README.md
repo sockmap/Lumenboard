@@ -6,6 +6,8 @@
 
 ![The board, with one service down](docs/board-light.png)
 
+On the board every monitor is a house in a small town at night. Its windows are lit while it is healthy, dimmed when it is degraded and dark when it is down. In the history rows, taller bars mean trouble, so nothing depends on colour alone.
+
 | Monitor, dark | Status page | Phone |
 | --- | --- | --- |
 | ![Response times and 90 day history](docs/monitor-dark.png) | ![Public status page](docs/status-light.png) | ![Board on a phone](docs/board-mobile.png) |
@@ -143,7 +145,7 @@ npm run build
 npm run e2e
 ```
 
-`check` runs the type checker, the linter and 115 tests against local servers. `e2e` needs Microsoft Edge. It starts the built server, then drives setup, login, a refused target, all three monitor types, an outage, notes, recovery, the status page, a restart, and every page in light and dark at 1280 and 390 pixels. It takes about a minute and fails on any browser console error. Screenshots land in `e2e/output`.
+`check` runs the type checker, the linter and 116 tests against local servers. `e2e` needs Microsoft Edge. It starts the built server, then drives setup, login, a refused target, all three monitor types, an outage, notes, recovery, the status page, a restart, and every page in light and dark at 1280 and 390 pixels. It takes about a minute and fails on any browser console error. Screenshots land in `e2e/output`.
 
 For interface work, run `npm run dev` and `npm run dev:web`, then open `http://127.0.0.1:41701`.
 
