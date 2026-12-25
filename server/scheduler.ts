@@ -11,6 +11,7 @@ interface Slot {
 export interface SchedulerOptions {
   probe: (config: MonitorConfig) => Promise<ProbeReport>
   apply: (monitorId: number, report: ProbeReport) => void
+  onFault: (error: unknown) => void
   maxConcurrent: number
   spreadMs: number
 }
@@ -88,6 +89,8 @@ export class Scheduler {
       if (!this.#isCurrent(monitorId, slot)) return
       const report = await this.#options.probe(slot.config)
       if (this.#isCurrent(monitorId, slot)) this.#options.apply(monitorId, report)
+    } catch (error) {
+      this.#options.onFault(error)
     } finally {
       this.#release()
       const elapsed = Date.now() - startedAt

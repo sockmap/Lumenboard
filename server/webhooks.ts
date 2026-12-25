@@ -12,6 +12,7 @@ export const retryDelaysMs = [5_000, 30_000, 120_000, 600_000, 3_600_000]
 const requestTimeoutMs = 10_000
 const maxConcurrent = 4
 const maxSleepMs = 60_000
+const faultPauseMs = 30_000
 
 export function signBody(secret: string, timestampSeconds: number, body: string): string {
   const digest = createHmac('sha256', secret).update(`${timestampSeconds}.${body}`).digest('hex')
@@ -67,6 +68,7 @@ export interface DispatcherOptions {
   store: WebhookStore
   policy: TargetPolicy
   bus: EventBus
+  onFault: (error: unknown) => void
   retryDelays?: readonly number[]
 }
 
@@ -76,6 +78,8 @@ export class Dispatcher {
   readonly #bus: EventBus
   readonly #retryDelays: readonly number[]
   readonly #inFlight = new Map<number, Promise<void>>()
+  readonly #onFault: (error: unknown) => void
+  #pausedUntil = 0
   #timer: NodeJS.Timeout | undefined
   #stopped = false
   #unsubscribe: () => void
@@ -84,6 +88,7 @@ export class Dispatcher {
     this.#store = options.store
     this.#policy = options.policy
     this.#bus = options.bus
+    this.#onFault = options.onFault
     this.#retryDelays = options.retryDelays ?? retryDelaysMs
     this.#unsubscribe = options.bus.subscribe((message) => {
       if (message.topic === 'webhooks') this.wake()
@@ -94,6 +99,10 @@ export class Dispatcher {
     if (this.#stopped) return
     clearTimeout(this.#timer)
     const now = Date.now()
+    if (now < this.#pausedUntil) {
+      this.#timer = setTimeout(() => this.wake(), this.#pausedUntil - now)
+      return
+    }
     const room = maxConcurrent - this.#inFlight.size
     const due = this.#store.due(now, maxConcurrent * 2).filter((delivery) => !this.#inFlight.has(delivery.id))
     for (const delivery of due.slice(0, room)) this.#start(delivery)
@@ -111,23 +120,25 @@ export class Dispatcher {
   }
 
   #start(delivery: PendingDelivery): void {
-    const work = this.#deliver(delivery).finally(() => {
-      this.#inFlight.delete(delivery.id)
-      this.#bus.publish('webhooks', delivery.webhookId)
-    })
+    const work = this.#deliver(delivery)
+      .catch((error: unknown) => {
+        this.#pausedUntil = Date.now() + faultPauseMs
+        this.#onFault(error)
+      })
+      .finally(() => {
+        this.#inFlight.delete(delivery.id)
+        this.#bus.publish('webhooks', delivery.webhookId)
+      })
     this.#inFlight.set(delivery.id, work)
   }
 
   async #deliver(delivery: PendingDelivery): Promise<void> {
     const webhook = this.#store.find(delivery.webhookId)
     if (!webhook) return
-    try {
-      const status = await post(webhook, delivery, this.#policy, Date.now())
-      if (status >= 200 && status < 300) this.#store.markDelivered(delivery.id, status, Date.now())
-      else this.#fail(delivery, status, `Endpoint answered HTTP ${status}`)
-    } catch (error) {
-      this.#fail(delivery, null, describeError(error))
-    }
+    const answer = await post(webhook, delivery, this.#policy, Date.now()).catch(describeError)
+    if (typeof answer === 'string') this.#fail(delivery, null, answer)
+    else if (answer >= 200 && answer < 300) this.#store.markDelivered(delivery.id, answer, Date.now())
+    else this.#fail(delivery, answer, `Endpoint answered HTTP ${answer}`)
   }
 
   #fail(delivery: PendingDelivery, status: number | null, message: string): void {

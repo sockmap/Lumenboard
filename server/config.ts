@@ -67,14 +67,15 @@ export function loadConfig(env: NodeJS.ProcessEnv, webRoot: string): Config {
   }
   const allowedNetworks = readList(env, 'LUMENBOARD_ALLOW_NETWORKS')
   parseNetworks(allowedNetworks)
+  const address = origin ?? `http://${isIP(host) === 6 ? `[${host}]` : host}:${port}`
   const local = [`http://127.0.0.1:${port}`, `http://localhost:${port}`, `http://[::1]:${port}`]
   return {
     host,
     port,
     dataFile: resolve(env['LUMENBOARD_DATA'] || 'data/lumenboard.db'),
     webRoot,
-    address: origin ?? `http://${isIP(host) === 6 ? `[${host}]` : host}:${port}`,
-    origins: origin ? [...local, origin] : local,
+    address,
+    origins: [...new Set([...local, address])],
     secureCookies: origin?.startsWith('https:') ?? false,
     allowedNetworks,
     retentionDays: readInteger(env, 'LUMENBOARD_RETENTION_DAYS', 35, 1, 400),

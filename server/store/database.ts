@@ -114,6 +114,15 @@ export class Database {
   constructor(path: string) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
     this.#db = new DatabaseSync(path)
+    try {
+      this.#prepare()
+    } catch (error) {
+      this.#db.close()
+      throw error
+    }
+  }
+
+  #prepare(): void {
     this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000')
     this.#migrate()
   }

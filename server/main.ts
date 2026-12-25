@@ -35,8 +35,13 @@ function printWelcome(config: Config, setupRequired: boolean): void {
   process.stdout.write(`${lines.join('\n')}\n`)
 }
 
+function reportFault(error: unknown): void {
+  const reason = error instanceof Error ? (error.stack ?? error.message) : String(error)
+  process.stderr.write(`${new Date().toISOString()} fault ${reason}\n`)
+}
+
 async function serve(config: Config): Promise<void> {
-  const app = new App(config)
+  const app = new App(config, { onFault: reportFault })
   await app.start()
   printWelcome(config, app.setupRequired)
   const stop = () => {

@@ -39,6 +39,7 @@ const securityHeaders = {
 
 export interface AppOptions {
   resolver?: Resolver
+  onFault?: (error: unknown) => void
 }
 
 export class App {
@@ -52,10 +53,12 @@ export class App {
   readonly #server: http.Server
   readonly #hosts: Set<string>
   readonly #cookieName: string
+  readonly #onFault: (error: unknown) => void
   #pruneTimer: NodeJS.Timeout | undefined
 
   constructor(config: Config, options: AppOptions = {}) {
     this.#config = config
+    this.#onFault = options.onFault ?? (() => undefined)
     this.#hosts = new Set(config.origins.map((origin) => new URL(origin).host))
     this.#cookieName = config.secureCookies ? '__Host-lumenboard' : 'lumenboard'
     const db = new Database(config.dataFile)
@@ -74,6 +77,7 @@ export class App {
     this.#scheduler = new Scheduler({
       probe: (monitor) => probe(monitor, policy, config.retryDelayMs),
       apply: (id, report) => engine.applyReport(id, report, Date.now()),
+      onFault: this.#onFault,
       maxConcurrent: 24,
       spreadMs: 5_000,
     })
@@ -81,6 +85,7 @@ export class App {
       store: this.#stores.webhooks,
       policy,
       bus,
+      onFault: this.#onFault,
       ...(config.webhookRetryDelaysMs ? { retryDelays: config.webhookRetryDelaysMs } : {}),
     })
     this.#router = createRouter({
@@ -134,8 +139,12 @@ export class App {
 
   #prune(): void {
     const before = Date.now() - this.#config.retentionDays * dayMs
-    this.#stores.history.prune(before)
-    this.#stores.webhooks.prune(before)
+    try {
+      this.#stores.history.prune(before)
+      this.#stores.webhooks.prune(before)
+    } catch (error) {
+      this.#onFault(error)
+    }
   }
 
   async #handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -143,6 +152,7 @@ export class App {
     try {
       await this.#route(request, response)
     } catch (error) {
+      if (!(error instanceof HttpError)) this.#onFault(error)
       if (response.headersSent) response.destroy()
       else sendError(response, error)
     }
